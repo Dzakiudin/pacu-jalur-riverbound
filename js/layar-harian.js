@@ -1,0 +1,46 @@
+// Layar Tantangan harian: ruas sungai hari ini, medali, papan dunia dan teman, serta memilih bayangan yang mau dilawan.
+// Nama orang lain selalu ditulis sebagai teks biasa, dan rekamannya diperiksa lagi di sini sebelum dipakai.
+import {tr} from './bahasa.js';import * as H from './harian.js';import * as J from './jalur.js';import {latih} from './game.js';import {ZONE} from './river.js';import {petaRuas,medali} from './peta.js';import {$,el,kerangka,tunggu,salin} from './antarmuka.js';
+export const besar=s=>s.slice(0,1).toUpperCase()+s.slice(1);
+export const CUACA={'':'Siang cerah',embun:'Pagi berembun',saga:'Senja',rawa:'Mendung dan hujan',malam:'Malam berlampion'};
+export function layarHarian({akun,store,buka,num,clock,koin,kendali,latar,mulai}){
+  let st=H.rapikan(akun.data.harian),teman=H.teman(akun.data.teman),tab='dunia',pilih=null,papan=null,ke=0,muat=false,gagal=false,pesan='',jamT=0;const L={},cache=new Map();
+  const kd=()=>kendali()==='irama'?'irama':'santai',kn=()=>kd()==='santai'?0:1,hari=()=>akun.hari(),kini=()=>H.kini(st,hari());
+  // rekaman terbaik sendiri hari ini, hanya di perangkat ini
+  const rekam=()=>{const r=store.get('rekam.'+kd(),null);return r&&r.h===hari()&&H.periksa(r.L,r.w,r.h)?r:null};
+  // pelatih: dihitung sekali per hari untuk tiap kendali
+  function pelatih(){const h=hari(),k=kd(),id=h+k;if(!L[id])L[id]=(async()=>{const r=store.get('latih.'+k,null);if(r&&r.v===2&&r.h===h&&H.periksa(r.L,r.w,h))return r;const a=await latih(H.tantangan(h),k==='santai',H.Rekam,()=>new Promise(r=>setTimeout(r))),q={v:2,h,w:a.waktu,L:a.jejak};store.set('latih.'+k,q);return q})().then(r=>L[id]=r);return L[id]}
+  const batas=()=>{const p=pelatih();return p.w?H.batas(p.w,kd()):null};
+  const sisa=()=>{const m=Math.ceil(H.sisa(akun.jamKini())/6e4);return m>=60?tr('Ganti dalam {n} jam',{n:num(Math.round(m/60))}):tr('Ganti dalam {n} menit',{n:num(m)})};
+  function isi(){if(!$('harian').classList.contains('on'))return;const h=hari(),T=H.tantangan(h),s=kini(),k=kn(),B=batas();$('hrsisa').textContent=sisa();petaRuas($('hrpeta'),T.dari,T.sampai);
+    $('hrruas').textContent=tr('{a} sampai {b}',{a:ZONE[T.G.za].n,b:ZONE[T.G.zb].n});$('hrcuaca').replaceChildren(...[tr(CUACA[T.langit]),tr(k?'Kendali Irama':'Kendali Santai'),tr('Semua perahu sama kuat')].map(t=>el('span',t)));
+    $('hrmed').replaceChildren(...[3,2,1].map(i=>{const li=el('li',null,s.medali[k]>=i?'dapat':''),c=el('canvas');c.width=c.height=72;medali(c,i,s.medali[k]>=i);c.setAttribute('aria-hidden','true');li.append(c,el('b',B?clock(B[i]):'…'),el('small',besar(tr(H.MEDALI[i]))));return li}));
+    const main=s.h===h;$('hrrun').textContent=main?tr('Sudah {n} hari berturut-turut. Medali lebih tinggi masih menambah koin.',{n:num(s.runtun)}):s.runtun?tr('Runtun {n} hari. Selesaikan hari ini: {k}.',{n:num(s.runtun),k:koin(H.HADIAH.sampai+H.HADIAH.runtun*Math.min(H.HADIAH.runtunMaks,s.runtun))}):tr('Selesaikan hari ini: {k}. Main tiap hari, hadiahnya naik.',{k:koin(H.HADIAH.sampai)});
+    for(const b of $('hrtab').children)b.setAttribute('aria-selected',b.dataset.h===tab);$('hrteman').hidden=tab!=='teman'||akun.st==='mati';$('hrtab').hidden=akun.st==='mati';if(!$('hrteman').hidden)$('hrkode').textContent=akun.teman?akun.teman.slice(0,4)+' '+akun.teman.slice(4):'…';
+    $('hrket').textContent=pesan;daftar()}
+  // satu daftar: pelatih, dirimu, dan orang lain, diurutkan menurut waktu. Yang diketuk jadi lawan
+  function daftar(){const h=hari(),p=pelatih(),r=rekam(),s=kini(),A=[];if(p.w)A.push({id:'latih',nama:tr('Bayangan pelatih'),ket:tr('Pengemudi otomatis'),w:p.w});const P=papan?.h===h&&papan.kd===kd()&&papan.tab===tab?papan.d:null;let aku=false;
+    for(const b of P?.baris||[]){if(b.aku)aku=true;A.push({id:b.aku?'aku':b.kode,no:b.urutan,nama:b.nama,ket:tr(J.GELAR[b.g]?.[1]||J.GELAR[0][1]),w:b.nilai/1000,aku:b.aku,g:b.g})}
+    const w0=s.waktu[kn()];if(!aku&&w0)A.push({id:'aku',no:P?.aku?.urutan,nama:akun.nama||tr('Rekormu hari ini'),ket:tr('Rekormu hari ini'),w:w0,aku:true});A.sort((a,b)=>a.w-b.w);
+    if(pilih===null||!A.some(a=>a.id===pilih)&&(P||akun.st==='mati'))pilih=A.some(a=>a.id==='aku')&&r?'aku':p.w?'latih':null;
+    const top=$('hrdaftar').scrollTop;$('hrdaftar').replaceChildren(...A.map(a=>{const li=el('li',null,a.aku?'me':''),b=el('button'),on=pilih===a.id,tak=a.id==='aku'&&!r;b.setAttribute('role','radio');b.setAttribute('aria-checked',on);b.disabled=tak;b.append(el('span',a.no?num(a.no)+'.':'','no'),el('b',a.nama),el('small',a.ket),el('em',clock(a.w)),el('span',on?tr('Lawanmu'):'','lwn'));b.onclick=()=>{pilih=a.id;pesan='';isi();$('hrdaftar').querySelector('[aria-checked=true]')?.focus({preventScroll:true})};li.append(b);return li}),
+      ...(tab==='teman'?(P?.belum||[]).map(b=>{const li=el('li',null,'belum'),x=el('button',tr('Hapus'),'quiet');x.setAttribute('aria-label',tr('Hapus {n} dari daftar teman',{n:b.nama}));x.onclick=()=>{akun.lakukan({a:'teman',k:b.kode,hapus:true});tarik()};li.append(el('b',b.nama),el('small',tr('Belum main hari ini')),x);return li}):[]),...(!P&&!gagal&&akun.st!=='mati'?kerangka(3):[]));$('hrdaftar').scrollTop=top;
+    if(!pesan)$('hrket').textContent=P&&tab==='dunia'&&P.ikut?tr('{n} pemain sudah ikut hari ini. Ketuk nama untuk melawan bayangannya.',{n:num(P.ikut)}):tab==='teman'&&!teman.length?tr('Kirim undangan ke temanmu, atau masukkan Player ID mereka di atas.'):''}
+  async function tarik(){const h=hari(),k=kd(),t=tab,n=++ke;gagal=false;isi();if(akun.st==='mati')return;const r=await akun.harian({hari:h,kd:k,...(t==='teman'?{teman}:{})});if(n!==ke)return;if(r?.salah==='hari'){if(hari()!==h){latar();tarik()}return}papan=r?.baris?{h,kd:k,tab:t,d:r}:null;gagal=!papan;if(!r&&!pesan)pesan=tr('Papan hari ini belum bisa dibuka. Kamu tetap bisa main.');else if(r&&pesan===tr('Papan hari ini belum bisa dibuka. Kamu tetap bisa main.'))pesan='';isi()}
+  // bayangan yang dipilih, siap dipakai. null = tidak ada lawan
+  async function lawan(){const h=hari(),T=H.tantangan(h),k=kd();if(pilih==='aku'){const r=rekam();if(r)return{B:new H.Bayang(r.L,T.dari,r.w),nama:tr('Rekormu')}}else if(pilih&&pilih!=='latih'){const id=h+k+pilih,b=papan?.d?.baris?.find(b=>b.kode===pilih);let r=cache.get(id);if(!r||b&&r.nilai!==b.nilai){r=await akun.tanya('bayangan',{hari:h,kd:k,kode:pilih});if(r&&H.periksa(r.jejak,r.nilai/1000,h))cache.set(id,r);else r=null}if(r)return{B:new H.Bayang(r.jejak,T.dari,r.nilai/1000),nama:r.nama}}
+    const p=await pelatih();return{B:new H.Bayang(p.L,T.dari,p.w),nama:tr('Pelatih')}}
+  async function pergi(){if(muat)return;muat=true;$('hrgo').disabled=true;const b=await lawan(),p=await pelatih();muat=false;$('hrgo').disabled=false;mulai({...b,h:hari(),batas:H.batas(p.w,kd())})}
+  function bukaLayar(dari){pesan='';buka('harian',dari);latar();const h=hari(),k=kd();Promise.resolve(pelatih()).then(()=>{if(hari()===h&&kd()===k)isi()});tarik();clearInterval(jamT);let l=h;jamT=setInterval(()=>{if(!$('harian').classList.contains('on')){clearInterval(jamT);return}if(hari()!==l){l=hari();latar();pilih=null;Promise.resolve(pelatih()).then(isi);tarik()}else $('hrsisa').textContent=sisa()},20000)}
+  $('keharian').onclick=e=>bukaLayar(e.currentTarget);$('hrgo').onclick=pergi;for(const b of $('hrtab').children)b.onclick=()=>{tab=b.dataset.h;pesan='';tarik()};
+  async function tambah(kode){const k=H.kodeTeman(kode);if(k.length!==8){pesan=tr('Player ID ada 8 huruf dan angka.');isi();return}if(k===akun.teman){pesan=tr('Itu Player ID kamu sendiri.');isi();return}if(teman.includes(k)){pesan=tr('Sudah ada di daftar temanmu.');isi();return}const r=await akun.cariTeman(k);if(r.st===200){akun.lakukan({a:'teman',k});$('hrin').value='';tab='teman';pilih=k;pesan=tr('{n} masuk daftar temanmu.',{n:r.d.nama});tarik()}else{pesan=tr(r.st===404?'Player ID itu tidak ditemukan. Cek lagi hurufnya.':'Belum bisa tersambung. Coba lagi sebentar.');isi()}}
+  $('hrf').onsubmit=e=>{e.preventDefault();tunggu($('hrf').querySelector('button'),()=>tambah($('hrin').value))};
+  $('hrsalin').onclick=()=>{if(akun.teman)salin(tr('Lawan bayanganku di Pacu Jalur: Riverbound! {l}',{l:location.origin+location.pathname+'#teman-'+akun.teman.toLowerCase()}),tr('Undangan tersalin. Kirim ke temanmu.'))};
+  return{isi,tarik,hari,pergi,pelatih,bukaLayar,lawan,get st(){return st},get teman(){return teman},pilihan:v=>{pilih=v},
+    pasang(d){st=H.rapikan(d.harian);teman=H.teman(d.teman);isi()},
+    // akunnya berganti: papan dan lawan pilihan yang tadi bukan miliknya
+    lupakan(){papan=null;pilih=null;pesan='';cache.clear();if($('harian').classList.contains('on'))tarik()},
+    // dari link undangan: Player ID temannya sudah terisi, tinggal ditekan
+    undangan(k){tab='teman';bukaLayar($('keharian'));$('hrin').value=k;pesan=tr('Tekan Tambah untuk menyimpan teman ini.');isi()},
+    // balapan selesai: medalinya dan apakah ini rekor hari ini. Hadiahnya dihitung ekonomi.js, di sini hanya diperkirakan untuk layar akhir
+    selesai(h,waktu,jejak,easy){const k=easy?0:1,p=L[h+(easy?'santai':'irama')],B=p?.w?H.batas(p.w,easy?'santai':'irama'):null,m=B?H.medali(waktu,B):0,lama=H.kini(st,h).waktu[k],q=H.selesai(st,h,k,waktu,m);if(q.baru&&H.periksa(jejak,waktu,h))store.set('rekam.'+(easy?'santai':'irama'),{h,w:waktu,L:jejak});if(q.baru&&(pilih===null||pilih==='latih'&&p?.w&&waktu<p.w))pilih='aku';return{...q,med:m,B,lama}}}}

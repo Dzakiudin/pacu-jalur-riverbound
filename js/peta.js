@@ -1,0 +1,24 @@
+// Gambar kecil untuk layar Musim Pacu: peta sungai dengan lima gelanggang, dan piala.
+import {LEN,place} from './river.js';
+import {GEL} from './musim.js';
+let titik=null;
+// sungai diputar supaya sumbu terpanjangnya mendatar, garis mulai di kiri. Lebarnya ditarik supaya lekukannya memenuhi gambar; ini denah, bukan peta berskala
+function jalur(){if(titik)return titik;const P=[];for(let s=0;s<=LEN;s+=15){const p=place(s,0,0);P.push([p.x,p.z])}const n=P.length,mx=P.reduce((a,p)=>a+p[0],0)/n,mz=P.reduce((a,p)=>a+p[1],0)/n;let xx=0,zz=0,xz=0;for(const[x,z]of P){xx+=(x-mx)**2;zz+=(z-mz)**2;xz+=(x-mx)*(z-mz)}const a=.5*Math.atan2(2*xz,xx-zz),c=Math.cos(a),d=Math.sin(a);
+  let Q=P.map(([x,z])=>[(x-mx)*c+(z-mz)*d,-(x-mx)*d+(z-mz)*c]);if(Q[0][0]>Q.at(-1)[0])Q=Q.map(([x,y])=>[-x,-y]);const X=Q.map(p=>p[0]),Y=Q.map(p=>p[1]);return titik={Q,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y)}}
+// kini: gelanggang yang sedang dimainkan, sudah: berapa gelanggang yang sudah dijuarai musim ini
+export const peta=(cv,kini,sudah)=>denah(cv,GEL[kini].dari,GEL[kini].sampai,kini,sudah);
+// ruas tantangan harian: titik mulai dan bendera finis
+export const petaRuas=(cv,a,b)=>denah(cv,a,b,-1,0);
+function denah(cv,dari,sampai,kini,sudah){const W=cv.width,H=cv.height,g=cv.getContext('2d'),T=jalur(),p=H*.17,ky=Math.min((W-2*p)/(T.x1-T.x0),(H-2*p)/(T.y1-T.y0)),kx=Math.min((W-2*p)/(T.x1-T.x0),ky*3.6),ox=(W-(T.x1-T.x0)*kx)/2,oy=(H-(T.y1-T.y0)*ky)/2,at=s=>{const i=Math.max(0,Math.min(T.Q.length-1,Math.round(s/15)));return[ox+(T.Q[i][0]-T.x0)*kx,oy+(T.Q[i][1]-T.y0)*ky]};
+  const garis=(a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w*H/150;g.lineCap=g.lineJoin='round';g.beginPath();for(let s=a;s<=b;s+=15)g[s===a?'moveTo':'lineTo'](...at(s));g.stroke()};g.clearRect(0,0,W,H);garis(0,LEN,9,'#1c0a0899');garis(0,LEN,5,'#8fb7b8');
+  garis(dari,sampai,13,'#1c0a08');garis(dari,sampai,8,'#ffc21a');if(kini<0){const[x,y]=at(dari),[u,v]=at(sampai),r=H*.05;for(const[p,q,c]of[[x,y,'#fff4d8'],[u,v,'#c81e24']]){g.fillStyle='#1c0a08';g.beginPath();g.arc(p,q,r+H*.02,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(p,q,r,0,7);g.fill()}g.strokeStyle='#fff4d8';g.lineWidth=H*.018;g.beginPath();g.moveTo(u,v);g.lineTo(u,v-H*.24);g.stroke();g.fillStyle='#fff4d8';g.beginPath();g.moveTo(u,v-H*.24);g.lineTo(u+H*.17,v-H*.18);g.lineTo(u,v-H*.12);g.fill();return}g.textAlign='center';g.textBaseline='middle';g.font=`800 ${H*.105}px "Barlow Condensed",sans-serif`;
+  GEL.map((G,i)=>[i,at(G.sampai)]).sort(([a],[b])=>(a===kini)-(b===kini)).forEach(([i,[x,y]])=>{const on=i===kini,r=H*(on?.088:.07);g.fillStyle='#1c0a08';g.beginPath();g.arc(x,y,r+H*.018,0,7);g.fill();g.fillStyle=on?'#c81e24':i<sudah?'#ffc21a':'#fff4d8';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=on?'#fff4d8':'#2a0d0c';g.fillText(i+1,x,y+H*.008)})}
+// piala: cawan emas berkuping dengan alas. mati = belum didapat
+export function piala(cv,on=true){const S=cv.width,g=cv.getContext('2d'),k=S/64;g.clearRect(0,0,S,S);g.save();g.scale(k,k);const e=g.createLinearGradient(14,0,50,0);if(on){e.addColorStop(0,'#b9790a');e.addColorStop(.35,'#ffe08a');e.addColorStop(.6,'#ffc21a');e.addColorStop(1,'#a3660a')}else e.addColorStop(0,'#fff4d833');g.fillStyle=e;g.strokeStyle=on?'#e2a51a':'#fff4d833';g.lineWidth=4;
+  for(const s of[-1,1]){g.beginPath();g.moveTo(32+s*15,13);g.bezierCurveTo(32+s*30,10,32+s*28,31,32+s*11,33);g.stroke()}g.beginPath();g.moveTo(15,7);g.lineTo(49,7);g.bezierCurveTo(49,30,43,38,35,41);g.lineTo(35,48);g.lineTo(29,48);g.lineTo(29,41);g.bezierCurveTo(21,38,15,30,15,7);g.fill();g.fillRect(21,47,22,4);g.fillStyle=on?'#8c1216':'#fff4d833';g.fillRect(17,51,30,8);
+  if(on){g.fillStyle='#8c1216';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?3:7;g[i?'lineTo':'moveTo'](32+Math.cos(a)*r,21+Math.sin(a)*r)}g.fill()}g.restore()}
+// medali: pita merah kuning hijau dengan keping berbintang. k: 1 perunggu, 2 perak, 3 emas
+export function medali(cv,k,on=true){const S=cv.width,g=cv.getContext('2d'),z=S/64,W=[['#7a3f1c','#e0a070','#b06a38'],['#6d7580','#f2f6fa','#aeb9c4'],['#a3660a','#ffe9a0','#ffc21a']][k-1];g.clearRect(0,0,S,S);g.save();g.scale(z,z);g.globalAlpha=on?1:.28;
+  for(const[s,c]of[[-1,'#c81e24'],[1,'#0f7a45']]){g.fillStyle=c;g.beginPath();g.moveTo(32+s*4,30);g.lineTo(32+s*20,2);g.lineTo(32+s*7,2);g.lineTo(32-s*5,24);g.fill()}
+  const e=g.createLinearGradient(16,22,48,60);e.addColorStop(0,W[1]);e.addColorStop(.5,W[2]);e.addColorStop(1,W[0]);g.fillStyle=W[0];g.beginPath();g.arc(32,42,19,0,7);g.fill();g.fillStyle=e;g.beginPath();g.arc(32,42,17,0,7);g.fill();g.strokeStyle=W[0];g.lineWidth=1.4;g.beginPath();g.arc(32,42,13,0,7);g.stroke();
+  g.fillStyle=W[0];g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4.2:9.6;g[i?'lineTo':'moveTo'](32+Math.cos(a)*r,42+Math.sin(a)*r)}g.fill();g.restore()}

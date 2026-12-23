@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pacu Jalur: Riverbound</title>
+<meta name="claude:search" content="Game balap perahu panjang 3D di browser, terinspirasi pacu jalur dari Riau. Pemain mendayung sesuai irama, membelok menghindari kayu dan batu, lalu menahan joget di haluan untuk mengumpulkan aura. Sungai panjang dari pagi berkabut sampai senja: jeram, gua, ngarai, terjunan, danau bunga, dan badai. Rhythm racing game, bisa di HP dan laptop. Bisa main bareng 2 sampai 4 orang lewat kode ruang: satu tim melawan bos, berdua di satu perahu, atau saling lomba. Ada enam jurus roh dengan adegan sinematik, tantangan harian, dan Musim Pacu. 8 bahasa. Pacu Jalur: Riverbound, a longboat racing game with online co-op, inspired by the river race from Riau, Indonesia.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="Free 3D longboat racing game in your browser, inspired by the Pacu Jalur river race of Riau, Indonesia. On phone or computer, in 8 languages.">
+<meta name="theme-color" content="#2a0d0c"><link rel="icon" type="image/png" href="ikon.png"><link rel="apple-touch-icon" href="ikon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Pacu Jalur: Riverbound"><meta property="og:description" content="Free 3D longboat racing game in your browser, inspired by the Pacu Jalur river race of Riau, Indonesia."><meta property="og:url" content="https://dzakiudin.github.io/pacu-jalur-riverbound/"><meta property="og:image" content="https://dzakiudin.github.io/pacu-jalur-riverbound/bagikan.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="menu.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body class="loading">
+<canvas id="c"></canvas><div id="pad"></div>
+<div id="load"><span id="loadt">Menyiapkan sungai…</span><div><i id="loadb"></i></div></div>
+
+<main id="menu" class="bingkai"><h1 data-asli>Pacu Jalur<span class="sr">: </span><span class="anak">Riverbound</span></h1><p class="lead">Dayung seirama, joget di haluan, sampai duluan.</p>
+<nav id="nav"><button id="go">Main</button><button id="kemusim">Musim Pacu</button><button id="keharian">Tantangan harian</button><button id="party" data-server>Main bareng</button><button id="ketoko">Shop</button><button data-p="atur">Pengaturan</button><button data-p="cara">Cara main</button><button data-p="ttg">Tentang</button></nav><p id="rec"></p></main>
+<button id="keprofil" data-asli hidden><span id="kpava"></span><b id="kpnama"></b><small id="kplv"></small><i id="kpxp" aria-hidden="true"><u></u></i></button>
+<aside id="papanr" aria-labelledby="prt" hidden><div id="prukir" aria-hidden="true"></div><h2 id="prt">Peringkat</h2><div id="prtab" role="tablist" aria-labelledby="prt"><button role="tab" data-k="piala">Piala</button><button role="tab" data-k="waktu">Waktu tercepat</button><button role="tab" data-k="aura">Aura terbanyak</button></div><ol id="prisi" data-asli></ol><p id="prket" data-asli></p><button id="kepapan">Lihat semua</button></aside>
+<div id="pojok"><button id="kepapan2" hidden><svg class="lb" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 3l3 6M16 3l-3 6M12 9a5.800 5.800 0 1 0 0 11.600A5.800 5.800 0 0 0 12 9Z"/></svg><span>Peringkat</span></button><button id="dukung" hidden><svg class="lb" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20S4 14.500 4 9.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.200C20 14.500 12 20 12 20Z"/></svg><span>Dukung game ini</span></button><select class="lang" aria-label="Bahasa" data-asli><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="ja">日本語</option><option value="zh">中文</option></select><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="g" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="m17 9.5 5 5m0-5-5 5"/></svg></button></div>
+
+<section class="sheet bingkai" id="masuk" aria-live="polite" data-asli><header id="mkkepala"></header><div class="gulir" id="mkisi"></div></section>
+
+<section class="sheet bingkai" id="toko" aria-labelledby="tkt"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="tkt">Shop</h2><p id="tkgelar" data-asli></p></header>
+<div id="tktab" role="tablist" aria-labelledby="tkt" data-asli></div>
+<div id="tkisi" role="tabpanel" data-asli><div id="tkjudul"><h3></h3><p></p></div><div class="gulir" id="tkgulir"></div><div id="tkkaki" aria-live="polite"></div></div></section>
+<div id="dompet" data-asli><button id="dpkoin"></button><button id="dpmut"></button></div><p id="tkputar">Geser untuk memutar</p>
+
+<section class="sheet bingkai" id="musim" aria-labelledby="mst"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="mst">Musim Pacu</h2><p id="mstahun" data-asli></p></header>
+<div class="gulir"><canvas id="peta" width="960" height="300" role="img" aria-label="Peta sungai"></canvas><ol id="mgel" data-asli></ol></div>
+<footer class="row"><button id="mgo">Mulai balapan</button></footer></section>
+
+<section class="sheet bingkai" id="harian" aria-labelledby="hrt"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="hrt">Tantangan harian</h2><p id="hrsisa" data-asli></p></header>
+<div class="gulir"><canvas id="hrpeta" width="960" height="230" role="img" aria-label="Peta sungai"></canvas><p id="hrruas" data-asli></p><p id="hrcuaca" data-asli></p>
+<ol id="hrmed" data-asli></ol><p id="hrrun" data-asli></p>
+<div class="tab" id="hrtab" role="tablist" aria-labelledby="hrt"><button role="tab" data-h="dunia">Dunia</button><button role="tab" data-h="teman">Temanmu</button></div>
+<div id="hrteman" hidden><p><span>Player ID kamu:</span> <b id="hrkode" data-asli></b> <button id="hrsalin" class="alt">Salin undangan</button></p><form id="hrf"><label for="hrin">Tambah teman</label><input id="hrin" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Player ID teman"><button class="alt">Tambah</button></form></div>
+<ol id="hrdaftar" role="radiogroup" aria-label="Pilih lawan" data-asli></ol></div><p id="hrket" role="status" data-asli></p>
+<footer class="row"><button id="hrgo">Mulai balapan</button></footer></section>
+
+<section class="sheet bingkai" id="papan" aria-labelledby="ppt"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="ppt">Peringkat</h2></header>
+<div class="tab" id="ptab" role="tablist" aria-labelledby="ppt"><button role="tab" data-b="piala">Piala</button><button role="tab" data-b="waktu">Waktu tercepat</button><button role="tab" data-b="aura">Aura terbanyak</button></div>
+<div id="pfil"><div class="saklar" role="radiogroup" aria-label="Rentang waktu"><button role="radio" data-mg="1">Minggu ini</button><button role="radio" data-mg="0">Sepanjang masa</button></div><div class="saklar" role="radiogroup" aria-label="Kendali"><button role="radio" data-kd="santai">Santai</button><button role="radio" data-kd="irama">Irama</button></div></div>
+<ol id="pisi" class="gulir" data-asli></ol><ol id="paku" data-asli></ol><p id="pket" role="status" data-asli></p></section>
+
+<section class="sheet bingkai" id="profil" aria-labelledby="pft"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="pft">Profil pemain</h2></header>
+<div class="tab" id="pftab" role="tablist" aria-labelledby="pft"><button role="tab" data-f="profil">Profil</button><button role="tab" data-f="lencana">Pencapaian</button><button role="tab" data-f="akun">Akun dan keamanan</button></div>
+<div class="gulir" id="pfisi" role="tabpanel" data-asli></div></section>
+
+<section class="sheet bingkai" id="atur" aria-labelledby="at"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="at">Pengaturan</h2></header><div class="gulir">
+<div class="set"><label for="lg">Bahasa</label><select class="lang" id="lg" data-asli><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="ja">日本語</option><option value="zh">中文</option></select></div>
+<div class="set wide"><span id="kdl">Kendali</span><div class="row" role="radiogroup" aria-labelledby="kdl"><button class="opt kd" role="radio" data-k="santai"><b>Santai</b><span>Kru mendayung sendiri. Kamu belok dan tahan satu tombol untuk ngebut.</span></button><button class="opt kd" role="radio" data-k="irama"><b>Irama</b><span>Semua kamu pegang: dayung ikut ketukan, belok, joget, dan sentak.</span></button></div><p class="note" id="kdn" hidden>Kendali baru berlaku mulai balapan berikutnya.</p></div>
+<div class="set"><label for="vm">Musik</label><input type="range" id="vm" min="0" max="100" step="5"></div>
+<div class="set"><label for="ve">Efek suara</label><input type="range" id="ve" min="0" max="100" step="5"></div>
+<div class="set"><label for="gfx">Gambar</label><select id="gfx"><option value="auto">Otomatis</option><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra</option></select><p class="note">Mengganti gambar memuat ulang game.</p></div>
+<div class="set"><label for="adg">Adegan jurus</label><select id="adg"><option value="penuh">Lengkap</option><option value="singkat">Singkat</option></select><p class="note">Singkat: kamera tetap di belakang perahu dan layar tidak berkedip.</p></div>
+<button id="penuh" class="alt" hidden>Layar penuh</button></div></section>
+
+<section class="sheet bingkai" id="cara" aria-labelledby="ct"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="ct">Cara main</h2></header><div class="gulir">
+<h3>Santai</h3><ul class="d"><li>Panah kiri dan kanan untuk belok.</li><li>Tahan Spasi untuk ngebut.</li></ul><ul class="t"><li>Geser jempol kiri untuk belok.</li><li>Tahan jempol kanan untuk ngebut.</li></ul><ul><li>Ngebut memakai tenaga. Lepas sebentar supaya terisi lagi.</li><li>Tanda panah kuning menunjukkan sisi yang aman dari kayu dan batu.</li><li>Ada tiga jalan pintas di sungai. Semuanya sempit.</li></ul>
+<h3>Jurus</h3><ul><li>Saat lambang jurus penuh, ketuk lambangnya atau tekan E. Selama adegannya, perahu melaju sendiri.</li><li>Jurus terisi pelan-pelan, dan lebih cepat kalau kamu berani: nyaris menabrak, menikung tajam, dan kompak dengan tim.</li><li>Jurus baru dibeli dengan koin, atau didapat dari Peti Roh. Satu peti gratis tiap hari.</li></ul>
+<h3>Musim Pacu</h3><ul><li>Lima gelanggang, masing-masing tiga babak. Menang lanjut, kalah ulangi babak itu saja.</li><li>Juara gelanggang dapat piala dan hiasan yang tidak dijual.</li></ul>
+<h3>Tantangan harian</h3><ul><li>Sungainya sama untuk semua orang, dan ganti tiap hari. Semua perahu sama kuat.</li><li>Pilih bayangan yang mau dilawan: pelatih, rekormu sendiri, atau rekor teman.</li></ul>
+<h3>Shop</h3><ul><li>Aura dari tiap balapan jadi koin untuk upgrade, jurus, dan hiasan.</li><li>Semua barangmu ada di Inventaris. Ketuk satu barang untuk memakainya.</li><li>Lawan yang sudah kalah akan datang lagi, lebih kuat.</li></ul>
+<h3>Akun</h3><ul><li>Progres tersimpan otomatis, juga saat kamu main sebagai tamu.</li><li data-server>Kaitkan email atau Google di profilmu supaya progresnya bisa dibuka di perangkat lain.</li></ul>
+<h3 data-server>Main bareng</h3><ul data-server><li>Satu tim: berdekatan supaya tenaga cepat terisi, tolong perahu yang terbalik, dan kalahkan bos bareng-bareng.</li></ul>
+<h3>Irama</h3><ul class="d"><li>Spasi untuk mendayung, pas ketukan.</li><li>Tahan panah atas untuk joget, lepas untuk menyimpan aura.</li><li>Panah bawah untuk sentak saat lingkarannya penuh.</li></ul><ul class="t"><li>Tap jempol kanan untuk mendayung, pas ketukan.</li><li>Jempol kiri ke atas dan tahan untuk joget, lepas untuk menyimpan aura.</li><li>Ketuk lingkaran Sentak saat penuh.</li></ul><p class="d">Esc untuk jeda, M untuk suara.</p></div></section>
+
+<section class="sheet bingkai" id="ttg" aria-labelledby="tt"><header><button class="balik" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="tt">Tentang</h2></header><div class="gulir">
+<p>Pacu jalur adalah lomba perahu panjang dari Kuantan Singingi, Riau, Indonesia. Satu perahu didayung puluhan orang, dan seorang anak menari di haluan untuk menyemangati mereka.</p>
+<div id="pgb" hidden><h3 id="oleh"></h3><ul id="tautan" class="tautan"></ul></div>
+<div id="dkg" hidden><h3>Dukungan</h3><p>Suka game ini? Dukunganmu membantuku terus mengembangkannya.</p><button id="dukung2">Dukung game ini</button></div>
+<h3>Kredit</h3><p>Model orang dari MakeHuman (CC0). Tekstur dan tanaman dari Poly Haven (CC0). Mesin 3D Three.js (MIT). Huruf Barlow Condensed dan Shrikhand (OFL).</p><p id="ver"></p></div></section>
+
+<section id="lobby" class="bingkai" aria-labelledby="ltt"><header><button id="lx" aria-label="Kembali"><svg class="lb" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10 5.500 3.500 12l6.500 6.500M4 12h16.500"/></svg></button><h2 id="ltt">Main bareng</h2></header><div class="gulir"><p id="lmsg" role="status"></p>
+<div id="lpre" hidden><label for="nm">Namamu</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false">
+<div class="row"><button id="mk">Bikin ruang</button></div>
+<form id="jf"><label for="cd">Punya kode dari teman?</label><div class="row"><input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kode"><button class="alt">Gabung</button></div></form>
+<div id="openw" hidden><p>Ruang yang lagi buka</p><div id="open" class="row"></div></div></div>
+<div id="lin" hidden><div class="row code"><b id="code"></b><button id="cp" class="alt">Salin link</button></div><ul id="who"></ul>
+<div id="modes" class="row" role="radiogroup" aria-labelledby="ltt"><button class="opt" role="radio" data-m="tim"><b>Satu tim</b><span>Perahu masing-masing, kalahkan bos bareng</span></button><button class="opt" role="radio" data-m="awak"><b>Satu perahu</b><span>Tiap orang satu peran, dua sampai empat orang</span></button><button class="opt" role="radio" data-m="musim"><b>Musim Pacu</b><span>Satu tim, babak demi babak sampai juara</span></button><button class="opt" role="radio" data-m="satu"><b>Berpasangan</b><span>Berdua: satu mendayung, satu belok dan joget</span></button><button class="opt" role="radio" data-m="adu"><b>Adu perahu</b><span>Saling lomba, satu orang satu perahu</span></button></div><p id="mket"></p>
+</div></div>
+<footer class="row"><button id="lgo" hidden>Mulai balapan</button><button id="lkeluar" class="alt" hidden>Keluar dari ruang</button></footer></section>
+<div id="tags"></div>
+
+<div class="hud rc" id="tl"><div class="big"><b id="pos">1</b><span id="of"></span></div><span id="gap"></span></div>
+<div class="hud rc" id="track"><i id="p2"></i><i id="p3"></i><i id="p4"></i><i id="p5"></i><i id="p1"></i></div>
+<div class="hud rc" id="sorak"><i></i><span>Sorak</span></div>
+<button class="rc" id="jb" tabindex="-1" aria-label="Jeda"></button>
+<ul class="hud rc" id="regu" hidden></ul><div class="hud rc" id="airp"><i></i><span>Air di perahu</span></div><div class="hud rc" id="aba"><i></i><b></b><span>Serempak!</span></div>
+<div class="hud rc aw" id="awL"></div><div class="hud rc aw" id="awR"></div>
+<div class="hud rc" id="tr"><b id="aura">0</b><span>aura</span><em id="pend"></em></div>
+<div class="hud" id="zone"><b></b><span></span></div>
+<div class="hud rc" id="angin"><i></i><span>Angin</span></div>
+<div class="hud rc" id="bl"><b id="kmh">0</b><span>km/jam</span><div id="ten"><i></i><span>Tenaga</span></div></div>
+<button class="hud rc" id="surge" tabindex="-1" ><span></span><small>Spasi</small></button>
+<button class="hud rc" id="jurusb" tabindex="-1" data-asli><canvas width="128" height="128" aria-hidden="true"></canvas><small>E</small></button>
+<div class="hud rc off" id="br"><b id="combo"></b><span>beruntun</span></div>
+<div id="pop" class="hud"></div>
+<section id="hasil" role="dialog" aria-modal="true" aria-label="Isi peti" tabindex="-1" hidden><ol id="hskartu" data-asli></ol><p id="hsket" data-asli></p><div class="row" id="hstom" data-asli></div></section>
+<div id="pita" aria-hidden="true"></div><div id="jrs" role="status" data-asli><span></span><b></b></div>
+<div class="hud rc" id="low"><p id="hint"></p><div id="wob"><i></i><span>Oleng</span></div><canvas id="lane"></canvas></div>
+<div class="rc" id="stick"><i></i></div>
+
+<section id="end"><div id="ejudul"><canvas id="epiala" width="192" height="192" hidden aria-hidden="true"></canvas><h2 id="ettl"></h2></div><p id="esub"></p><ol id="rank" hidden></ol><dl><div><dt>Waktu</dt><dd id="et"></dd><dd class="s" id="etb"></dd></div><div><dt>Aura</dt><dd id="ea"></dd><dd class="s" id="eab"></dd></div><div><dt id="ept"></dt><dd id="ep"></dd><dd class="s" id="epb"></dd></div></dl><p class="koin" id="dapat" hidden><i></i><b></b><i class="mut" hidden></i><b hidden></b><span></span></p><div class="row"><button id="again">Main lagi</button><button id="ketoko2" class="alt">Shop</button><button id="pulang" class="alt">Menu utama</button></div></section>
+<div id="hold" role="dialog" aria-labelledby="jt" hidden><b id="jt">Jeda</b><span id="jn">Balapan tetap jalan selama menu ini terbuka.</span><button id="lanjut">Lanjut</button><button id="ulang" class="alt">Ulangi</button><button data-p="atur" class="alt">Pengaturan</button><button id="keluar" class="alt">Keluar ke menu</button></div>
+<span id="rname" hidden></span>
+<script type="module" src="js/main.js"></script></body></html>
