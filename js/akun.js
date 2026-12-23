@@ -36,7 +36,8 @@ export class Akun{
   urut(f){const p=this.rantai.then(f);this.rantai=p.then(()=>{},()=>{});return p}
   async minta(p,isi={}){const r=await this.api(p,{...isi,bahasa:this.bahasa()});if(r.st===200)return{ok:true,d:r.d||{}};if(r.d?.salah==='sesi')this.hilang();return{salah:r.d?.salah||'luring',isian:r.d?.isian,detik:r.d?.detik}}
   hilang(){if(this.st!=='keluar')this.set('keluar')}
-  gagal(r){if(!r.d&&[404,405,501].includes(r.st)&&!this.a){this.set('mati');return}this.mundur=Math.min(6,this.mundur+1);this.nanti(r.st===429?60000:Math.min(60000,4000*2**this.mundur));this.set('luring')}
+  // hosting berkas saja menolak POST tanpa jawaban JSON, dan kodenya beda-beda: GitHub Pages 405, Netlify 404, itch.io 403
+  gagal(r){if(!r.d&&[400,403,404,405,501].includes(r.st)&&!this.a){this.set('mati');return}this.mundur=Math.min(6,this.mundur+1);this.nanti(r.st===429?60000:Math.min(60000,4000*2**this.mundur));this.set('luring')}
   nanti(ms){clearTimeout(this.jam);if(this.aktif&&this.st!=='mati')this.jam=setTimeout(()=>this.segar(),ms)}
   segar(){if(!this.aktif||this.st==='mati')return;return this.a&&this.L.length?this.kirim():this.mulai()}
   // siapa yang sedang masuk di browser ini? Akun lama yang masih memakai kode langsung ditukar jadi sesi
